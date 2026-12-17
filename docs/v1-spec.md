@@ -1,5 +1,7 @@
 # grodash v1 spec
 
+**Status: done.** Verified on real hardware on 2026-12-17: Chrome and Brave on macOS and Android, Mac ↔ phone switching, deployed to GitHub Pages.
+
 Agreed in the design session of 2026-12-17. Vocabulary: see [GLOSSARY.md](../GLOSSARY.md). Key decisions: [ADR 0001](adr/0001-own-controller-not-myenergy-dashboard.md), [ADR 0002](adr/0002-web-bluetooth-pwa-with-flag-gated-auto-reconnect.md).
 
 ## What it is

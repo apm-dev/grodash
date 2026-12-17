@@ -4,7 +4,22 @@ A local-only web app for monitoring a Growatt INFINITY 1000 portable power stati
 
 > **Unofficial.** grodash is not affiliated with, endorsed by, or supported by Growatt. The Bluetooth protocol was reverse-engineered and may be wrong for your firmware. Use at your own risk. Later versions can send Writes that switch real loads on and off; keep important loads under your own supervision.
 
-**Status:** v1 (monitoring only) is built and awaiting hardware verification. A Frame capture page (`capture.html`) collects test fixtures.
+**Status:** v1 (monitoring only) is done and verified on real hardware. Next: v2 (output control, starting with switching the Power Station's Wi-Fi off). A Frame capture page (`capture.html`) collects test fixtures.
+
+**Use it:** https://apm-dev.github.io/grodash/ (install it from the browser menu to use it offline).
+
+## Supported browsers
+
+Web Bluetooth needs a Chromium-based browser:
+
+| Browser | Works | Notes |
+|---|---|---|
+| Chrome on macOS | Yes | |
+| Chrome on Android | Yes | |
+| Brave on macOS and Android | Yes, after enabling Bluetooth | Brave turns Web Bluetooth off by default: open `brave://flags`, search "bluetooth", enable it, relaunch. |
+| Safari, Firefox, iOS browsers | No | No Web Bluetooth support. |
+
+For zero-tap reconnect on later visits, enable `chrome://flags/#enable-web-bluetooth-new-permissions-backend` (in Brave: `brave://flags`, same name). Without it, grodash asks you to pick the Power Station once per browser session.
 
 - Spec: [docs/v1-spec.md](docs/v1-spec.md)
 - Vocabulary: [GLOSSARY.md](GLOSSARY.md)
