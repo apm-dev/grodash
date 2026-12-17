@@ -91,9 +91,39 @@ export interface UnknownTelemetry {
   reason: 'unsupported-cmd' | 'malformed-payload';
 }
 
-export type Telemetry = SwitchStates | SystemReadings | BatteryReadings | UnknownTelemetry;
+// ---------------------------------------------------------------- Query replies (Device Info)
 
-export function decodeTelemetry(frame: ResponseFrame): Telemetry {
+export interface ComponentVersions {
+  mainControl: string;
+  inverterDc: string;
+  inverterAc: string;
+  bms: string;
+}
+
+/** Reply to Query 0x0C. */
+export interface VersionsReply {
+  kind: 'versions';
+  firmware: ComponentVersions;
+  hardware: ComponentVersions;
+  /** May be the redaction placeholder ("XXX…") in fixtures. */
+  serial: string;
+  unknownRecords: { tag: number; value: Uint8Array }[];
+}
+
+/** Reply to Query 0x0A. */
+export interface ModelInfoReply {
+  kind: 'model-info';
+  deptCode: string;
+  modelCode: string;
+  /** Text records with no known meaning (e.g. tag 0xAC "eCandle" on our unit). */
+  unknownRecords: { tag: number; text: string }[];
+}
+
+export type Telemetry = SwitchStates | SystemReadings | BatteryReadings;
+export type QueryReply = VersionsReply | ModelInfoReply;
+export type DecodedFrame = Telemetry | QueryReply | UnknownTelemetry;
+
+export function decodeFrame(frame: ResponseFrame): DecodedFrame {
   const decoded = decodeKnown(frame);
   return decoded ?? {
     kind: 'unknown',
@@ -103,10 +133,14 @@ export function decodeTelemetry(frame: ResponseFrame): Telemetry {
   };
 }
 
-const KNOWN_CMDS = new Set([0x50, 0x51, 0x53]);
+const KNOWN_CMDS = new Set([0x0a, 0x0c, 0x50, 0x51, 0x53]);
 
-function decodeKnown(frame: ResponseFrame): Telemetry | null {
+function decodeKnown(frame: ResponseFrame): Telemetry | QueryReply | null {
   switch (frame.cmd) {
+    case 0x0c:
+      return decodeVersions(frame.payload);
+    case 0x0a:
+      return decodeModelInfo(frame.payload);
     case 0x50:
       return decodeSwitchStates(frame.payload);
     case 0x51:
@@ -184,6 +218,54 @@ function decodeBattery(p: Uint8Array): BatteryReadings | null {
     cellVoltagesV: trailingCells(p, tempsEnd),
   };
 }
+
+const VERSION_TAGS = {
+  firmware: { mainControl: 0xab, inverterDc: 0xac, inverterAc: 0xad, bms: 0xae },
+  hardware: { mainControl: 0xbb, inverterDc: 0xbc, inverterAc: 0xbd, bms: 0xbe },
+} as const;
+const SERIAL_TAG = 0xfa;
+
+function decodeVersions(p: Uint8Array): VersionsReply | null {
+  const records = parseTlv(p);
+  if (!records) return null;
+  const byTag = new Map(records.map((r) => [r.tag, r.value]));
+  const known = new Set<number>([SERIAL_TAG]);
+  const versions = (tags: Record<keyof ComponentVersions, number>): ComponentVersions => {
+    const out = {} as ComponentVersions;
+    for (const [name, tag] of Object.entries(tags) as [keyof ComponentVersions, number][]) {
+      known.add(tag);
+      out[name] = dotted(byTag.get(tag));
+    }
+    return out;
+  };
+  return {
+    kind: 'versions',
+    firmware: versions(VERSION_TAGS.firmware),
+    hardware: versions(VERSION_TAGS.hardware),
+    serial: text(byTag.get(SERIAL_TAG)),
+    unknownRecords: records.filter((r) => !known.has(r.tag)),
+  };
+}
+
+function decodeModelInfo(p: Uint8Array): ModelInfoReply | null {
+  const records = parseTlv(p);
+  if (!records) return null;
+  const byTag = new Map(records.map((r) => [r.tag, r.value]));
+  return {
+    kind: 'model-info',
+    deptCode: text(byTag.get(0xaa)),
+    modelCode: text(byTag.get(0xab)),
+    unknownRecords: records
+      .filter((r) => r.tag !== 0xaa && r.tag !== 0xab)
+      .map((r) => ({ tag: r.tag, text: text(r.value) })),
+  };
+}
+
+/** Version bytes as "1.7.0"; empty when the record is missing. */
+const dotted = (v: Uint8Array | undefined) => (v ? Array.from(v).join('.') : '');
+/** ASCII text with control characters and padding removed. */
+const text = (v: Uint8Array | undefined) =>
+  v ? String.fromCharCode(...v).replace(/[\x00-\x1f\x7f]/g, '').trim() : '';
 
 /**
  * The payload ends with `<count:1><mV:u16 × count>`. Its start is only known from the end,

@@ -26,6 +26,10 @@ _Avoid_: data, status, stats
 A Request Frame that asks the Power Station for information and changes nothing on it.
 _Avoid_: read command, poll
 
+**Device Info**:
+The Power Station's model code, firmware and hardware versions, and serial number, returned only in reply to Queries.
+_Avoid_: version info, system info, identity
+
 **Write**:
 A Request Frame that changes the Power Station's state or configuration, such as toggling an output or setting a timer.
 _Avoid_: command, action, setting

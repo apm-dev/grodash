@@ -56,6 +56,30 @@ export const capturedFrames = {
     capturedOn: '2026-12-17',
     displayShowed: null,
   },
+  /** Reply to Query 0C, serial already replaced with Xs by the capture page export. */
+  versionsCapture2: {
+    hex:
+      '574C00100C0048' +
+      'AB03000000 AC03010700 AD03010700 AE03000000' +
+      'BB03000000 BC03010400 BD03010400 BE03000000' +
+      'FA1E' + '58'.repeat(30) +
+      '14D6',
+    source: 'grodash capture page, export 2026-12-17T18:33Z (redacted)',
+    capturedOn: '2026-12-17',
+    displayShowed: null,
+  },
+  /** Reply to Query 0A. */
+  modelInfoCapture2: {
+    hex:
+      '574C00100A0023' +
+      'AA0A 59444459414139393548' + // "YDDYAA995H"
+      'AB0C 4D4749303332475231484555' + // "MGI032GR1HEU"
+      'AC07 6543616E646C65' + // "eCandle"
+      'BD83',
+    source: 'grodash capture page, export 2026-12-17T18:33Z',
+    capturedOn: '2026-12-17',
+    displayShowed: null,
+  },
 } satisfies Record<string, CapturedFrame>;
 
 export function hexToBytes(hex: string): Uint8Array {

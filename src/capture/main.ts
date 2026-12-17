@@ -1,11 +1,11 @@
 import {
-  decodeTelemetry,
+  decodeFrame,
   FrameAssembler,
   parseResponseFrame,
   redactSerial,
   type AllowedRequest,
   type AssemblerOutput,
-  type Telemetry,
+  type DecodedFrame,
 } from '../protocol';
 import {
   chooseDevice,
@@ -78,7 +78,7 @@ function record(kind: EntryKind, text: string, bytes?: Uint8Array) {
   countsEl.textContent = `${entries.length} entries recorded`;
 }
 
-function describe(t: Telemetry): string {
+function describe(t: DecodedFrame): string {
   switch (t.kind) {
     case 'unknown':
       return t.reason === 'unsupported-cmd'
@@ -101,6 +101,13 @@ function describe(t: Telemetry): string {
       if (t.unknownBlocks.length) parts.push(`unknown blocks: ${t.unknownBlocks.map((b) => b.tag.toString(16)).join(', ')}`);
       return parts.join(' · ');
     }
+    case 'versions': {
+      const f = t.firmware;
+      const h = t.hardware;
+      return `firmware main ${f.mainControl}, DC ${f.inverterDc}, AC ${f.inverterAc}, BMS ${f.bms} · hardware main ${h.mainControl}, DC ${h.inverterDc}, AC ${h.inverterAc}, BMS ${h.bms} · serial ${t.serial.length} chars`;
+    }
+    case 'model-info':
+      return `model ${t.modelCode} · dept ${t.deptCode}${t.unknownRecords.map((r) => ` · ${r.tag.toString(16)}: ${r.text}`).join('')}`;
     case 'battery': {
       const sign = t.currentA > 0 ? '+' : '';
       return [
@@ -142,7 +149,7 @@ function handleOutputs(outputs: AssemblerOutput[]) {
       record('rx-bad', `bad Frame: ${parsed.reason}`, out.bytes);
       continue;
     }
-    const text = describe(decodeTelemetry(parsed.frame));
+    const text = describe(decodeFrame(parsed.frame));
     const prev = latestByCmd.get(parsed.frame.cmd);
     latestByCmd.set(parsed.frame.cmd, { t: Date.now(), count: (prev?.count ?? 0) + 1, text, bytes: out.bytes });
     record('rx-frame', `${cmdHex(parsed.frame.cmd)} ${text}`, out.bytes);

@@ -82,17 +82,21 @@ export class PowerStationLink {
     return this.device.gatt?.connected === true && this.characteristic !== null;
   }
 
-  /** Sends one allowlisted Request Frame. Requests are queued and spaced out. */
+  /**
+   * Sends one allowlisted Request Frame. Requests are queued; each waits until the previous one
+   * was written plus a short gap. Resolves as soon as this request has been written.
+   */
   send(request: AllowedRequest): Promise<Uint8Array> {
     const bytes = encodeRequest(request);
-    const run = async () => {
+    const write = async () => {
       if (!this.characteristic) throw new Error('not connected');
       await this.characteristic.writeValueWithResponse(new Uint8Array(bytes));
-      await new Promise((r) => setTimeout(r, WRITE_SPACING_MS));
     };
-    const done = this.writeChain.then(run, run);
-    this.writeChain = done.catch(() => undefined);
-    return done.then(() => bytes);
+    const written = this.writeChain.then(write);
+    this.writeChain = written
+      .catch(() => undefined)
+      .then(() => new Promise<void>((r) => setTimeout(r, WRITE_SPACING_MS)));
+    return written.then(() => bytes);
   }
 
   disconnect(): void {

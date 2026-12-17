@@ -5,9 +5,14 @@ export { parseResponseFrame, type ResponseFrame, type ParseResult, type ParseFai
 export { FrameAssembler, type AssemblerOutput } from './assembler';
 export { encodeRequest, ALLOWED_REQUESTS, type AllowedRequest } from './requests';
 export {
-  decodeTelemetry,
+  decodeFrame,
   STATUS_BITS,
   type Telemetry,
+  type QueryReply,
+  type DecodedFrame,
+  type VersionsReply,
+  type ModelInfoReply,
+  type ComponentVersions,
   type SwitchStates,
   type SwitchName,
   type SystemReadings,
