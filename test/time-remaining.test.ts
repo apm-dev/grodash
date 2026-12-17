@@ -23,20 +23,20 @@ describe('estimate', () => {
     // 1072 Wh / 101 W = 636.8 min
     expect(estimate({ ...flow({ socPct: 100, inW: 110, outW: 101 }), ...spec })).toEqual({
       primary: 'Full',
-      backup: 'Battery alone: ≈ 10 h 37 m at current load',
+      backupMinutes: expect.closeTo(636.8, 1),
     });
   });
 
   it('on battery: time to empty from the drain', () => {
     // 536 Wh / 100 W = 321.6 min
-    expect(estimate({ ...flow({ outW: 100 }), ...spec })).toEqual({ primary: '≈ 5 h 22 m to empty', backup: null });
+    expect(estimate({ ...flow({ outW: 100 }), ...spec })).toEqual({ primary: '≈ 5 h 22 m to empty', backupMinutes: null });
   });
 
   it('charging with a load: time to full from the power reaching the battery', () => {
     // 20 % missing = 214.4 Wh at (300 − 100) W = 64.3 min; backup 857.6 Wh / 100 W
     expect(estimate({ ...flow({ socPct: 80, inW: 300, outW: 100 }), ...spec })).toEqual({
       primary: '≈ 1 h 4 m to full',
-      backup: 'Battery alone: ≈ 8 h 35 m at current load',
+      backupMinutes: expect.closeTo(514.6, 1),
     });
   });
 
@@ -50,7 +50,7 @@ describe('estimate', () => {
   });
 
   it('standby: nothing to estimate', () => {
-    expect(estimate({ ...flow({}), ...spec })).toEqual({ primary: '—', backup: null });
+    expect(estimate({ ...flow({}), ...spec })).toEqual({ primary: '—', backupMinutes: null });
   });
 });
 

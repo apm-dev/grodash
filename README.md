@@ -10,6 +10,10 @@ A local-only web app for monitoring a Growatt INFINITY 1000 portable power stati
 - Vocabulary: [GLOSSARY.md](GLOSSARY.md)
 - Decisions: [docs/adr/](docs/adr/)
 
+## Credits
+
+Bundled fonts: [Inter](https://rsms.me/inter/) and [Space Grotesk](https://floriankarsten.github.io/space-grotesk/), both under the SIL Open Font License 1.1, via Fontsource. They are served from the app itself, never from a font CDN.
+
 ## Development
 
 ```sh

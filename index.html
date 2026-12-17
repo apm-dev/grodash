@@ -5,55 +5,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' ws://localhost:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src 'self' ws://localhost:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f14" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4f7" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <title>grodash</title>
-    <link rel="stylesheet" href="/src/app/app.css" />
   </head>
   <body>
-    <header>
-      <h1>grodash</h1>
-      <span id="conn" role="status">Starting…</span>
-    </header>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <h1>grodash</h1>
+          <span id="device" class="muted"></span>
+        </div>
+        <span id="conn" class="conn" role="status"><span class="dot"></span><span id="conn-text">Starting…</span></span>
+      </header>
 
-    <main id="main">
-      <section class="hero">
-        <div class="soc"><span id="soc">—</span><small>%</small></div>
-        <div id="mode" class="mode"></div>
-        <div id="remaining" class="remaining">—</div>
-        <div id="backup" class="backup"></div>
-      </section>
+      <main id="main">
+        <section class="flow" aria-label="Power flow">
+          <div class="row inputs">
+            <div id="in-ac" class="node in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></svg>
+              <div><span class="node-label">Grid AC</span><span class="node-value" id="in-ac-w">—</span></div>
+            </div>
+            <div id="in-dc" class="node in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+              <div><span class="node-label">Solar DC</span><span class="node-value" id="in-dc-w">—</span></div>
+            </div>
+          </div>
+          <!-- Connectors are drawn in this 316×276 box; the ring sits at (48, 28), centre (158, 138), outer edge r = 104.
+               Inputs flow from the node to the ring, outputs from the ring to the node, so dashes move with the power. -->
+          <div class="core">
+            <svg class="links" viewBox="0 0 316 276" aria-hidden="true">
+              <path id="ln-in-ac" class="link in" d="M74 0 C74 18 86.8 36.4 98.3 52.8" />
+              <path id="ln-in-dc" class="link in" d="M242 0 C242 18 229.2 36.4 217.7 52.8" />
+              <path id="ln-out-ac" class="link out" d="M84.5 211.5 C70.5 225.5 50 258 50 276" />
+              <path id="ln-out-dc" class="link out" d="M158 242 L158 276" />
+              <path id="ln-out-usb" class="link out" d="M231.5 211.5 C245.5 225.5 266 258 266 276" />
+            </svg>
+            <div class="ring">
+              <svg viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="ring-track" cx="110" cy="110" r="98" />
+                <circle id="ring-fill" class="ring-fill" cx="110" cy="110" r="98" transform="rotate(-90 110 110)" />
+              </svg>
+              <div class="ring-center">
+                <div class="soc"><span id="soc">—</span><small>%</small></div>
+                <span id="mode" class="chip" hidden></span>
+                <span id="remaining" class="remaining">—</span>
+              </div>
+            </div>
+          </div>
 
-      <section class="flows">
-        <div><span class="label">Input</span><span id="input" class="value">—</span></div>
-        <div><span class="label">Output</span><span id="output" class="value">—</span></div>
-      </section>
+          <div class="row outputs">
+            <div id="out-ac" class="node out"><span class="node-state"><span class="dot"></span><span id="out-ac-label">AC</span></span><span class="node-value" id="out-ac-w">—</span></div>
+            <div id="out-dc" class="node out"><span class="node-state"><span class="dot"></span><span id="out-dc-label">DC</span></span><span class="node-value" id="out-dc-w">—</span></div>
+            <div id="out-usb" class="node out"><span class="node-state"><span class="dot"></span><span id="out-usb-label">USB</span></span><span class="node-value" id="out-usb-w">—</span></div>
+          </div>
+        </section>
 
-      <section class="switches" aria-label="Outputs (read-only)">
-        <span id="sw-ac" class="pill">AC</span>
-        <span id="sw-dc" class="pill">DC</span>
-        <span id="sw-usb" class="pill">USB</span>
-      </section>
+        <section id="energy-card" class="card energy" hidden>
+          <div><span id="energy-label" class="muted small"></span><span id="energy-value" class="energy-value"></span></div>
+          <span id="energy-aside" class="muted small"></span>
+        </section>
 
-      <p id="battery-temp" class="battery-temp"></p>
+        <section class="tiles">
+          <div class="tile"><span class="muted small">Battery</span><span id="tile-temp" class="tile-value">—</span></div>
+          <div class="tile"><span class="muted small">Health</span><span id="tile-health" class="tile-value">—</span></div>
+          <div class="tile"><span class="muted small">Charge limit</span><span id="tile-limit" class="tile-value">—</span></div>
+        </section>
+      </main>
+
       <p id="asof" class="asof"></p>
 
       <section class="actions">
-        <button id="connect" hidden>Connect</button>
+        <button id="connect" class="primary" hidden>Connect</button>
         <p id="hint" class="hint" hidden></p>
       </section>
 
-      <details id="details">
-        <summary>Details</summary>
+      <details id="details" class="details">
+        <summary>Details<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></summary>
         <dl id="details-list"></dl>
         <button id="forget" class="danger" hidden>Forget this Power Station</button>
       </details>
-    </main>
 
-    <footer>Unofficial, not affiliated with Growatt · local-only, nothing leaves this browser</footer>
+      <footer>Unofficial, not affiliated with Growatt · local-only, nothing leaves this browser</footer>
+    </div>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

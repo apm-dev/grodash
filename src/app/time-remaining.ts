@@ -109,8 +109,8 @@ export function formatMode(m: OperatingMode): string {
 export interface Estimates {
   /** Time to full while charging, or to empty while the battery is draining. */
   primary: string;
-  /** While loads run on mains: how long the battery alone would last at the current load. */
-  backup: string | null;
+  /** Backup Time in minutes: while mains runs loads, how long the battery alone would last at the current load. */
+  backupMinutes: number | null;
 }
 
 /**
@@ -147,9 +147,8 @@ export function estimate(f: PowerFlow & { sohPct: number | null; capacityWh: num
   }
 
   const mainsRunsLoads = mode === 'bypass' || mode === 'charging-bypass' || mode === 'mains-and-battery';
-  const backup =
-    mainsRunsLoads && f.socPct > 0 ? `Battery alone: ≈ ${formatDuration(toEmpty(f.outW))} at current load` : null;
-  return { primary, backup };
+  const backupMinutes = mainsRunsLoads && f.socPct > 0 ? toEmpty(f.outW) : null;
+  return { primary, backupMinutes };
 }
 
 export function formatDuration(minutes: number): string {
