@@ -18,14 +18,20 @@ Agreed in the design session of 2026-12-17. Vocabulary: see [GLOSSARY.md](../GLO
 
 ## Display
 
-- **Main view:** battery %, input W, output W, the AC/DC/USB states (read-only), and an estimated time to full or empty.
-- **Details view:** everything else: battery health, per-port W, temperatures, battery current, cell voltages, charge limit, timers, firmware and serial. Unknown Telemetry is shown raw.
+- **Main view:** battery %, Operating Mode (with input source: AC, DC/solar), time to full or empty, Backup Time, input W, output W, the AC/DC/USB states (read-only), and Battery Temperature.
+- **Details view:** everything else: battery health, per-port W, the unidentified internal temperature sensors, battery current, cell voltages, charge limit, timers, firmware and serial. Unknown Telemetry is shown raw.
 - **Last reading:** cached in local storage and shown on open, greyed and labelled "as of HH:MM". Marked stale when no Frame arrives for 5 s while connected; that triggers a reconnect.
-- **Time remaining:**
-  - Discharging: SOC × nominal capacity × battery health ÷ output W.
-  - Charging: (100 % − SOC) × the same capacity ÷ input W.
-  - Power is averaged over 30 s and shown as "≈ 3 h 20 m". Shows "—" below 10 W net.
-  - Nominal capacity comes from the model code (`0A`), checked against Growatt's spec sheet.
+- **Operating Mode:** derived from the 30 s average of input and output power and the battery level. Below 5 W counts as no flow; below 10 W net counts as the battery holding steady.
+  - Standby: no input, no output. On battery: output, no input.
+  - Charging / Charging + bypass: input exceeds output by 10 W or more and battery below 100 %.
+  - Mains + battery: output exceeds input by 10 W or more.
+  - Bypass: input runs the loads, battery full or steady. Full on mains: input, battery full, no load.
+- **Time estimates** (usable capacity = nominal capacity × battery health):
+  - Charging: (100 % − SOC) × usable capacity ÷ (input − output). Shown as "≈ 1 h 4 m to full".
+  - Draining: SOC × usable capacity ÷ (output − input). Shown as "≈ 5 h 22 m to empty".
+  - Bypass or Full on mains: "Full" at 100 %, otherwise "Holding steady".
+  - **Backup Time**, whenever mains runs loads: SOC × usable capacity ÷ output. Shown as "Battery alone: ≈ 10 h 37 m at current load".
+  - Nominal capacity comes from the model code (`0A`): `MGI032GR1HEU` (INFINITY 1000) = 1072 Wh, from the Power Station's label. Unknown model: no estimate.
 - English only. W, Wh, °C, V and A. 24-hour time unless the browser's locale says otherwise.
 
 ## Request Allowlist

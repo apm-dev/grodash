@@ -38,29 +38,29 @@ export async function rememberedDevices(): Promise<BluetoothDevice[]> {
 }
 
 /**
- * Waits until a remembered device advertises, so the browser knows it is in range.
- * Connecting before that fails after a browser restart.
+ * Waits until a known device advertises, so the browser knows it is in range.
+ * Connecting before that fails after a browser restart. Without advertisement watching
+ * (no remembered-devices support), returns at once and lets the connect attempt decide.
  */
 export async function waitForAdvertisement(device: BluetoothDevice, timeoutMs: number): Promise<void> {
   if (typeof device.watchAdvertisements !== 'function') return;
   const controller = new AbortController();
+  let onAdvert = () => {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const seen = new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      controller.abort();
-      reject(new Error('Power Station not seen: is it on, in range, and free?'));
-    }, timeoutMs);
-    device.addEventListener(
-      'advertisementreceived',
-      () => {
-        clearTimeout(timer);
-        controller.abort();
-        resolve();
-      },
-      { once: true },
-    );
+    onAdvert = () => resolve();
+    timer = setTimeout(() => reject(new Error('Power Station not seen: is it on, in range, and free?')), timeoutMs);
   });
-  await device.watchAdvertisements({ signal: controller.signal });
-  await seen;
+  device.addEventListener('advertisementreceived', onAdvert);
+  try {
+    await device.watchAdvertisements({ signal: controller.signal });
+    await seen;
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+    device.removeEventListener('advertisementreceived', onAdvert);
+    seen.catch(() => undefined); // already settled or abandoned: never an unhandled rejection
+  }
 }
 
 export class PowerStationLink {

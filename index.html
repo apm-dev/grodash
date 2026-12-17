@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' ws://localhost:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>grodash</title>
+    <link rel="stylesheet" href="/src/app/app.css" />
+  </head>
+  <body>
+    <header>
+      <h1>grodash</h1>
+      <span id="conn" role="status">Starting…</span>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="soc"><span id="soc">—</span><small>%</small></div>
+        <div id="mode" class="mode"></div>
+        <div id="remaining" class="remaining">—</div>
+        <div id="backup" class="backup"></div>
+      </section>
+
+      <section class="flows">
+        <div><span class="label">Input</span><span id="input" class="value">—</span></div>
+        <div><span class="label">Output</span><span id="output" class="value">—</span></div>
+      </section>
+
+      <section class="switches" aria-label="Outputs (read-only)">
+        <span id="sw-ac" class="pill">AC</span>
+        <span id="sw-dc" class="pill">DC</span>
+        <span id="sw-usb" class="pill">USB</span>
+      </section>
+
+      <p id="battery-temp" class="battery-temp"></p>
+      <p id="asof" class="asof"></p>
+
+      <section class="actions">
+        <button id="connect" hidden>Connect</button>
+        <p id="hint" class="hint" hidden></p>
+      </section>
+
+      <details id="details">
+        <summary>Details</summary>
+        <dl id="details-list"></dl>
+        <button id="forget" class="danger" hidden>Forget this Power Station</button>
+      </details>
+    </main>
+
+    <footer>Unofficial, not affiliated with Growatt · local-only, nothing leaves this browser</footer>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>

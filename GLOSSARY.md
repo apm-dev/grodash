@@ -12,6 +12,24 @@ _Avoid_: device, inverter, battery, unit
 The YICHU radio module inside the Power Station that carries all Bluetooth traffic to and from it.
 _Avoid_: dongle, adapter, chip
 
+## Energy
+
+**Operating Mode**:
+What the Power Station is doing with energy right now: Standby, On battery, Charging, Charging + bypass, Bypass, Mains + battery, or Full on mains.
+_Avoid_: status, state, mode (alone)
+
+**Bypass**:
+The Operating Mode where input power runs the loads directly while the battery stays full or steady.
+_Avoid_: pass-through, UPS mode
+
+**Backup Time**:
+How long the battery alone would run the current load if the input stopped.
+_Avoid_: runtime, autonomy, remaining time
+
+**Battery Temperature**:
+The temperature of the battery pack; the one temperature shown on the main view. Other internal sensors are unidentified.
+_Avoid_: temperature (alone), internal temperature
+
 ## Protocol
 
 **Frame**:
