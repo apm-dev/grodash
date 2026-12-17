@@ -7,11 +7,17 @@ function frameOf(hex: string): ResponseFrame {
   if (!r.ok) throw new Error(r.reason);
   return r.frame;
 }
+const raw = (cmd: number, payload: number[]): ResponseFrame => ({
+  cmd,
+  payload: new Uint8Array(payload),
+  raw: new Uint8Array(),
+});
 
-describe('decodeTelemetry: switch states (cmd 0x50)', () => {
-  it('decodes the captured Frame (bit meanings not yet checked against the display)', () => {
-    const t = decodeTelemetry(frameOf(capturedFrames.switchStatesNrfConnect.hex));
-    expect(t).toEqual({
+// None of these values has been checked against the Power Station's display yet.
+
+describe('switch states (cmd 0x50)', () => {
+  it('decodes the captured Frame', () => {
+    expect(decodeTelemetry(frameOf(capturedFrames.switchStatesNrfConnect.hex))).toEqual({
       kind: 'switch-states',
       bitmap: 0x413,
       switches: {
@@ -30,14 +36,76 @@ describe('decodeTelemetry: switch states (cmd 0x50)', () => {
   });
 
   it('treats a wrong-sized payload as malformed instead of guessing', () => {
-    const t = decodeTelemetry({ cmd: 0x50, payload: new Uint8Array([1, 2]), raw: new Uint8Array() });
-    expect(t).toMatchObject({ kind: 'unknown', reason: 'malformed-payload' });
+    expect(decodeTelemetry(raw(0x50, [1, 2]))).toMatchObject({ kind: 'unknown', reason: 'malformed-payload' });
   });
 });
 
-describe('decodeTelemetry: commands not decoded yet', () => {
-  it('passes them through raw', () => {
-    const t = decodeTelemetry({ cmd: 0x52, payload: new Uint8Array([9]), raw: new Uint8Array() });
-    expect(t).toEqual({ kind: 'unknown', cmd: 0x52, payload: new Uint8Array([9]), reason: 'unsupported-cmd' });
+describe('system readings (cmd 0x51)', () => {
+  it('decodes the captured Frame: AC pass-through, about 126 W in and 116 W out', () => {
+    const t = decodeTelemetry(frameOf(capturedFrames.systemCapture1.hex));
+    expect(t.kind).toBe('system');
+    if (t.kind !== 'system') return;
+    expect(t.power).toMatchObject({
+      inputW: 126,
+      acInputW: 126,
+      dcInputW: 0,
+      outputW: 116,
+      acOutputW: 116,
+      dcOutputW: 0,
+      usbAW: 0,
+      usbCPortsW: [],
+    });
+    expect(t.temperaturesC).toEqual([31.7, 43.7, 58.6, 58.6, 41.2]);
+    expect(t.display).toEqual({ lightMode: 0, backlight: 0, chargeLimitW: 350 });
+    expect(t.timerWords).toEqual(new Array(13).fill(0));
+    expect(t.unknownBlocks).toEqual([]);
+  });
+
+  it('keeps unknown blocks raw', () => {
+    const t = decodeTelemetry(raw(0x51, [0xcc, 2, 0x12, 0x34]));
+    expect(t).toEqual({ kind: 'system', unknownBlocks: [{ tag: 0xcc, value: new Uint8Array([0x12, 0x34]) }] });
+  });
+
+  it('rejects records that overrun the payload', () => {
+    expect(decodeTelemetry(raw(0x51, [0xaa, 9, 0]))).toMatchObject({ kind: 'unknown', reason: 'malformed-payload' });
+  });
+
+  it('decodes negative temperatures', () => {
+    const t = decodeTelemetry(raw(0x51, [0xac, 2, 0xff, 0x9c]));
+    expect(t).toMatchObject({ temperaturesC: [-10] });
+  });
+});
+
+describe('battery readings (cmd 0x53)', () => {
+  it('decodes the captured Frame: full battery, small charge current', () => {
+    expect(decodeTelemetry(frameOf(capturedFrames.batteryCapture1.hex))).toEqual({
+      kind: 'battery',
+      socPct: 100,
+      sohPct: 100,
+      currentA: 0.4,
+      temperaturesC: [31.7],
+      cellVoltagesV: [3.342],
+    });
+  });
+
+  it('decodes a discharging (negative) current', () => {
+    const p = new Array(32).fill(0);
+    p[0] = 50;
+    p[1] = 99;
+    [p[6], p[7], p[8], p[9]] = [0xff, 0xff, 0xff, 0x26]; // -218 → -2.18 A
+    p[29] = 1;
+    [p[30], p[31]] = [0x00, 0xfa];
+    expect(decodeTelemetry(raw(0x53, p))).toMatchObject({ socPct: 50, sohPct: 99, currentA: -2.18, temperaturesC: [25] });
+  });
+
+  it('treats a truncated payload as malformed', () => {
+    expect(decodeTelemetry(raw(0x53, [100, 100]))).toMatchObject({ kind: 'unknown', reason: 'malformed-payload' });
+  });
+});
+
+describe('commands not decoded yet', () => {
+  it('passes the all-zero 0x52 Frame through raw', () => {
+    const t = decodeTelemetry(frameOf(capturedFrames.unknown52Capture1.hex));
+    expect(t).toMatchObject({ kind: 'unknown', cmd: 0x52, reason: 'unsupported-cmd' });
   });
 });

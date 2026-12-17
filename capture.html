@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' ws://localhost:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>grodash · Frame capture</title>
+    <link rel="stylesheet" href="/src/capture/capture.css" />
+  </head>
+  <body>
+    <header>
+      <h1>grodash · Frame capture</h1>
+      <p id="status" role="status">Not connected</p>
+      <p id="support"></p>
+    </header>
+
+    <section class="controls">
+      <button id="connect">Connect (Chooser)</button>
+      <button id="reconnect" hidden>Reconnect remembered</button>
+      <button id="disconnect" disabled>Disconnect</button>
+      <span class="sep"></span>
+      <button id="q-versions" disabled>Query 0C (versions)</button>
+      <button id="q-model" disabled>Query 0A (model)</button>
+    </section>
+
+    <section class="controls">
+      <input id="note" placeholder="What does the Power Station's display show? e.g. 85%, in 0 W, out 120 W, AC on" />
+      <button id="add-note">Add note</button>
+    </section>
+
+    <section class="controls">
+      <label><input type="checkbox" id="raw-export" /> Raw export (includes serial; for your eyes only)</label>
+      <button id="export">Export recording</button>
+      <button id="clear">Clear</button>
+      <span id="counts"></span>
+    </section>
+
+    <h2>Latest Frame per command</h2>
+    <table id="latest">
+      <thead><tr><th>cmd</th><th>time</th><th>count</th><th>decoded</th><th>hex</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <h2>Log <small>(newest first, last 200 shown; all are recorded)</small></h2>
+    <table id="log">
+      <thead><tr><th>time</th><th>kind</th><th>detail</th><th>hex</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <script type="module" src="/src/capture/main.ts"></script>
+  </body>
+</html>

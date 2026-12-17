@@ -10,5 +10,10 @@ export {
   type Telemetry,
   type SwitchStates,
   type SwitchName,
+  type SystemReadings,
+  type PowerReadings,
+  type DisplaySettings,
+  type BatteryReadings,
   type UnknownTelemetry,
 } from './telemetry';
+export { redactSerial, type RedactionResult } from './redact';

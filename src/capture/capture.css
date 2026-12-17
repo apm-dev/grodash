@@ -1,0 +1,16 @@
+:root { font-family: system-ui, sans-serif; color-scheme: light dark; }
+body { margin: 1rem; }
+h1 { font-size: 1.3rem; margin: 0 0 0.25rem; }
+h2 { font-size: 1rem; margin-top: 1.5rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+.sep { width: 1rem; }
+#note { flex: 1 1 20rem; padding: 0.4rem; }
+button { padding: 0.4rem 0.8rem; }
+#status.ok { color: #1a7f37; }
+#status.err { color: #cf222e; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { text-align: left; padding: 0.2rem 0.5rem; border-bottom: 1px solid #8884; vertical-align: top; }
+td.hex { font-family: ui-monospace, monospace; word-break: break-all; }
+tr.junk td, tr.bad td { color: #cf222e; }
+tr.tx td { color: #0969da; }
+tr.note td { font-style: italic; }

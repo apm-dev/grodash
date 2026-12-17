@@ -18,6 +18,44 @@ export const capturedFrames = {
     capturedOn: '2026-12-17',
     displayShowed: null,
   },
+  /** First capture with grodash (macOS Chrome), idle stream, no display notes taken. */
+  switchStatesCapture1: {
+    hex: '574C0010500004000004133CBE',
+    source: 'grodash capture page, export 2026-12-17T18:08Z',
+    capturedOn: '2026-12-17',
+    displayShowed: null,
+  },
+  systemCapture1: {
+    hex:
+      '574C0010510049' +
+      'AA18 007E007E0000000000740074000000000000000000000000' +
+      'AB1A 0000000000000000000000000000000000000000000000000000' +
+      'AC0A 013D01B5024A024A019C' +
+      'BA05 000000015E' +
+      '41DC',
+    source: 'grodash capture page, export 2026-12-17T18:08Z',
+    capturedOn: '2026-12-17',
+    displayShowed: null,
+  },
+  unknown52Capture1: {
+    hex: '574C0010520024' + '00'.repeat(36) + '236D',
+    source: 'grodash capture page, export 2026-12-17T18:08Z',
+    capturedOn: '2026-12-17',
+    displayShowed: null,
+  },
+  batteryCapture1: {
+    hex:
+      '574C0010530035' +
+      '6464 00000002 00000028' +
+      '00'.repeat(19) +
+      '01 013D' +
+      '00'.repeat(18) +
+      '01 0D0E' +
+      '4970',
+    source: 'grodash capture page, export 2026-12-17T18:08Z',
+    capturedOn: '2026-12-17',
+    displayShowed: null,
+  },
 } satisfies Record<string, CapturedFrame>;
 
 export function hexToBytes(hex: string): Uint8Array {
