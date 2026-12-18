@@ -139,7 +139,7 @@ button.danger { margin-top: 1rem; min-height: 44px; padding: 0 1.2rem; border-ra
 .details summary svg { width: 18px; height: 18px; color: var(--muted); transition: transform 0.2s; }
 .details[open] summary svg { transform: rotate(90deg); }
 .details[open] { padding-bottom: 16px; }
-dl { margin: 0; padding: 0 16px; display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; font-size: 0.85rem; }
+dl { margin: 0; padding: 0 16px; display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 0.4rem 1rem; font-size: 0.85rem; }
 dt { color: var(--muted); }
 dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-word; }
 dd.raw { font-family: ui-monospace, monospace; font-size: 0.75rem; }

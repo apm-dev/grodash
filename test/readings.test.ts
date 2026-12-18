@@ -52,7 +52,7 @@ describe('Readings', () => {
   });
 
   it('knows the capacity of our model', () => {
-    expect(modelSpec(allCaptured().modelCode)).toEqual({ name: 'INFINITY 1000', capacityWh: 1072 });
+    expect(modelSpec(allCaptured().modelCode)).toEqual({ name: 'INFINITY 1000', capacityWh: 1004 });
     expect(modelSpec('SOMETHING-ELSE')).toBeNull();
     expect(modelSpec('toString')).toBeNull();
   });

@@ -33,7 +33,7 @@ Agreed in the design session of 2026-12-17. Vocabulary: see [GLOSSARY.md](../GLO
   - Draining: SOC × usable capacity ÷ (output − input). Shown as "≈ 5 h 22 m to empty".
   - Bypass or Full on mains: "Full" at 100 %, otherwise "Holding steady".
   - **Backup Time**, whenever mains runs loads: SOC × usable capacity ÷ output. Shown as "Battery alone: ≈ 10 h 37 m at current load".
-  - Nominal capacity comes from the model code (`0A`): `MGI032GR1HEU` (INFINITY 1000) = 1072 Wh, from the Power Station's label. Unknown model: no estimate.
+  - Nominal capacity comes from the model code (`0A`): `MGI032GR1HEU` (INFINITY 1000) = 1004 Wh, from the Power Station's label. Unknown model: no estimate.
 - English only. W, Wh, °C, V and A. 24-hour time unless the browser's locale says otherwise.
 
 ## Request Allowlist
